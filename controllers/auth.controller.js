@@ -42,7 +42,7 @@ exports.login = async (req, res) => {
         const token = jwt.sign(
             { id: user.UsuarioITID, rol: user.Rol },
             JWT_SECRET,
-            { expiresIn: '1h' } 
+            { expiresIn: '8h' } 
         );
 
         // Respuesta exitosa

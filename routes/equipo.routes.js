@@ -13,6 +13,10 @@ router.post('/', verifyToken, checkRole('Admin'), equipoController.addEquipo); /
 // GET /api/equipos/:id/historial - Obtiene el historial de responsivas de un equipo
 router.get('/:id/historial', verifyToken, equipoController.getResponsivaHistory);
 
+// NUEVA RUTA PARA EL FRONTEND (Lista de Tipos de Equipo)
+// GET /api/equipos/tipos 
+router.get('/tipos', verifyToken, equipoController.getTiposEquipo);
+
 
 // Rutas de Asignación (Responsivas)
 // POST /api/equipos/asignar - Crea una nueva responsiva y marca el equipo como 'Asignado'

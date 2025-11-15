@@ -1,6 +1,7 @@
 const { poolPromise, sql } = require('../db');
 
 // --- 1. GET /api/equipos/ ---
+// Muestra TODOS los equipos (Asignados y Disponibles)
 exports.getAllEquipos = async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -26,6 +27,7 @@ exports.getAllEquipos = async (req, res) => {
 // --- 2. POST /api/equipos/ ---
 // Usa SP_CrearEquipo
 exports.addEquipo = async (req, res) => {
+    // Nota: Se espera 'TipoNombre' en lugar de 'Tipo'
     const { TipoNombre, Marca, Modelo, NumeroSerie, IP_DHCP, FechaCompra } = req.body;
     
     if (!TipoNombre || !NumeroSerie) {
@@ -130,5 +132,48 @@ exports.getResponsivaHistory = async (req, res) => {
     } catch (err) {
         console.error("Error al obtener historial:", err);
         res.status(500).send({ message: 'Error interno del servidor al obtener historial.' });
+    }
+};
+
+// --- 6. GET /api/equipos/disponibles ---
+// ¡NUEVA FUNCIÓN INTEGRADA! Usa el SP_ObtenerEquiposDisponibles
+exports.getEquiposDisponibles = async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        
+        const result = await pool.request()
+            .execute('SP_ObtenerEquiposDisponibles'); // Llama al SP optimizado
+        
+        res.status(200).json(result.recordset);
+
+    } catch (err) {
+        console.error("Error al obtener equipos disponibles:", err.message);
+        res.status(500).json({ message: 'Error interno al consultar disponibilidad.' });
+    }
+};
+
+// --- 7. GET /api/equipos/tipos ---
+// Muestra la lista de Tipos de Equipo
+exports.getTiposEquipo = async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        
+        // Consulta para obtener solo los nombres de los TiposEquipo
+        const result = await pool.request()
+            .query(`
+                SELECT NombreTipo
+                FROM TiposEquipo
+                ORDER BY NombreTipo
+            `);
+
+        // Mapear el resultado para obtener solo un array de strings (como espera tu frontend)
+        const tipos = result.recordset.map(record => record.NombreTipo);
+
+        // Devolver la respuesta en el formato { data: [...] } para que el frontend la pueda manejar
+        res.status(200).json({ data: tipos });
+
+    } catch (err) {
+        console.error("Error al obtener Tipos de Equipo:", err);
+        res.status(500).send({ message: 'Error interno del servidor al obtener tipos de equipo.' });
     }
 };
